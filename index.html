@@ -1,22 +1,22 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NN — Crimson Observer</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#080306;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none}aside{position:fixed;top:16px;left:16px;color:#b94b54;font:12px monospace;z-index:2}button,input{accent-color:#a92339;background:#17090d;color:#e98b94;border:1px solid #54232c;padding:6px}details{margin-top:8px}label{display:block;margin:8px 0}</style>
-<aside>NN // CRIMSON OBSERVER<details><summary>Settings</summary><label>Detail <input id="detail" type="range" min="70" max="180" value="100"></label><label><input id="auto" type="checkbox" checked> Auto blink</label><label><input id="soft" type="checkbox"> Soft mode</label><button id="full">Fullscreen</button></details></aside><canvas id="eye" aria-label="Interactive crimson ASCII eye"></canvas>
+<style>*{box-sizing:border-box}body{margin:0;background:#080306;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:crosshair}aside{position:fixed;top:16px;left:16px;color:#b94b54;font:12px monospace;z-index:2}button,input{accent-color:#a92339;background:#17090d;color:#e98b94;border:1px solid #54232c;padding:6px}details{margin-top:8px}label{display:block;margin:8px 0}</style>
+<aside>NN // CRIMSON OBSERVER — DESKTOP<details><summary>Settings</summary><label>Detail <input id="detail" type="range" min="100" max="320" value="220"></label><label><input id="auto" type="checkbox" checked> Auto blink</label><label><input id="soft" type="checkbox"> Soft mode</label><button id="full">Fullscreen</button></details></aside><canvas id="eye" aria-label="Interactive crimson ASCII eye"></canvas>
 <script>
 const c=document.getElementById('eye'),ctx=c.getContext('2d');
 const detail=document.getElementById('detail'),auto=document.getElementById('auto'),soft=document.getElementById('soft');detail.oninput=()=>resize();document.getElementById('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.();};let w,h,cols,rows,cell,px=0,py=0,x=0,y=0,vx=0,vy=0,click=-100,last=0;
 const ramp=" .,:;!/|~+-=?*#%@MW&8$";
-function resize(){w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0);cell=Math.max(4,Math.min(w/Number(detail.value),h/55));cols=Math.ceil(w/cell);rows=Math.ceil(h/(cell*1.5));}
+function resize(){w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio||1,3);c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0);cell=Math.max(3,Math.min(w/Number(detail.value),h/110));cols=Math.ceil(w/cell);rows=Math.ceil(h/(cell*1.5));}
 addEventListener('resize',resize);resize();
 c.addEventListener('pointermove',e=>{px=(e.clientX/w-.5)*2;py=(e.clientY/h-.5)*2});
 c.addEventListener('pointerdown',e=>{px=(e.clientX/w-.5)*2;py=(e.clientY/h-.5)*2;click=performance.now()/1000});
 c.addEventListener('pointerleave',()=>{px=py=0});
-addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='g')click=performance.now()/1000});
+addEventListener('keydown',e=>{if(e.key==='f'){document.getElementById('full').click();}if(e.code==='Space'||e.key==='g')click=performance.now()/1000});
 const clamp=(a,l=0,u=1)=>Math.max(l,Math.min(u,a));
 function frame(ms){const t=ms/1000,dt=Math.min(.033,(ms-last)/1000||.016);last=ms;
 vx+=(70*(px*.36-x)-14*vx)*dt;vy+=(70*(py*.24-y)-14*vy)*dt;x+=vx*dt;y+=vy*dt;
 const age=t-click,blink=Math.max((auto.checked?Math.exp(-Math.pow(((t%6)-5.6)/.13,2)):0),Math.exp(-Math.pow((age-.14)/.10,2)));
-const scale=Math.min(w*.46,h*.77),open=.49*(1-blink)+.015;
+const scale=Math.min(w*.43,h*.85),open=.49*(1-blink)+.015;
 ctx.fillStyle='#080306';ctx.fillRect(0,0,w,h);ctx.font=cell*1.48+'px monospace';ctx.textBaseline='middle';
 for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
 const sx=(i*cell-w/2)/scale,sy=(j*cell*1.5-h/2)/scale;
@@ -29,8 +29,8 @@ const z=Math.sqrt(Math.max(0,1-sx*sx-sy*sy));
 const ix=sx-x*z,iy=sy-y*z,r=Math.hypot(ix,iy),ang=Math.atan2(iy,ix);
 const pupil=.115+.035*Math.min(1,Math.hypot(px,py));
 if(r<pupil){a=.04+noise*.08;red=65;}
-else if(r<.38){const rays=.5+.3*Math.sin(ang*39+r*32)+.2*Math.cos(ang*71-r*18);a=clamp(.35+rays*.55+noise*.15);red=160+95*a;green=12+35*a;}
-else{a=clamp(.28+.5*z+noise*.16-Math.exp(edge*30)*.35);red=130+125*a;green=red*.62;}
+else if(r<.38){const rays=.5+.22*Math.sin(ang*39+r*32)+.16*Math.cos(ang*71-r*18)+.12*Math.sin(ang*113+r*80);a=clamp(.35+rays*.55+noise*.15);red=160+95*a;green=12+35*a;}
+else{a=clamp(.28+.5*z+noise*.16-Math.exp(edge*30)*.35);red=100+155*a;green=red*.24;}
 if(Math.hypot(ix+.09,iy+.12)<.045){a=1;red=255;green=220;}
 }else{a=clamp(.48*Math.exp(-Math.abs(edge)*18)*noise+.22*Math.exp(-Math.abs(edge-.1)*9)*noise);red=110+100*a;green=8;}
 if(a<.07)continue;
